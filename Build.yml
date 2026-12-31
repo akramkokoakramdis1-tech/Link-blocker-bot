@@ -1,0 +1,55 @@
+
+name: Build Discord Link Blocker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: discord-link-blocker/package-lock.json
+
+      - name: Extract project ZIP
+        run: |
+          unzip -o discord-link-blocker.zip -d extracted
+          PROJECT_DIR="extracted/discord-link-blocker"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: |
+          cd "$PROJECT_DIR"
+          npm install --package-lock-only
+          npm ci
+
+      - name: Check JavaScript
+        run: |
+          cd "$PROJECT_DIR"
+          npm run check
+
+      - name: Package project
+        run: |
+          cd "$PROJECT_DIR"
+          zip -r ../discord-link-blocker-ready.zip . \
+            -x "node_modules/*" ".env"
+
+      - name: Upload ready project
+        uses: actions/upload-artifact@v4
+        with:
+          name: discord-link-blocker-ready
+          path: extracted/discord-link-blocker-ready.zip
+          retention-days: 30
