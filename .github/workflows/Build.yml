@@ -21,35 +21,28 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: discord-link-blocker/package-lock.json
 
       - name: Extract project ZIP
         run: |
           unzip -o discord-link-blocker.zip -d extracted
-          PROJECT_DIR="extracted/discord-link-blocker"
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Install dependencies
-        run: |
-          cd "$PROJECT_DIR"
-          npm install --package-lock-only
-          npm ci
+        working-directory: extracted/discord-link-blocker
+        run: npm install
 
       - name: Check JavaScript
-        run: |
-          cd "$PROJECT_DIR"
-          npm run check
+        working-directory: extracted/discord-link-blocker
+        run: npm run check
 
       - name: Package project
         run: |
-          cd "$PROJECT_DIR"
-          zip -r ../discord-link-blocker-ready.zip . \
+          cd extracted/discord-link-blocker
+          zip -r ../../discord-link-blocker-ready.zip . \
             -x "node_modules/*" ".env"
 
       - name: Upload ready project
         uses: actions/upload-artifact@v4
         with:
           name: discord-link-blocker-ready
-          path: extracted/discord-link-blocker-ready.zip
+          path: discord-link-blocker-ready.zip
           retention-days: 30
